@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="fa">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ثبت نام کنید</title>
+    <link rel="stylesheet" href="../style/login.css" />
+    <link rel="icon" href="../image/logo.png" />
+  </head>
+  <body>
+    <form id="registerForm">
+      <h1>ثبت نام</h1>
+
+      <div>
+        <label for="name">نام خود را وارد کنید</label>
+        <input type="text" id="name" placeholder="مثال: محمد">
+      </div>
+
+      <div>
+        <label for="phone">شماره موبایل خود را وارد کنید</label>
+        <input type="text" id="phone" placeholder="مثال: 09123456789">
+      </div>
+
+      <div>
+        <label for="email">آدرس ایمیل را وارد کنید</label>
+        <input type="text" id="email" placeholder="مثال: example@gmail.com">
+      </div>
+
+      <div class="password-field">
+        <label for="password">رمز عبور را وارد کنید</label>
+        <input type="password" id="password">
+        <span class="toggle-password">&#128065;</span>
+      </div>
+
+      <input type="button" class="neon-btn" id="registerBtn" value="ثبت نام">
+      <p id="errorMsg" class="error-msg"></p>
+            <div class="a">
+      <p>ایا حساب کاربری دارید</p>
+<a href="../html/login.html">وارد شوید</a>
+      </div>
+    </form>
+
+<script>
+// toggle password
+const togglePassword = document.querySelector('.toggle-password');
+const passwordInput = document.getElementById('password');
+
+togglePassword.addEventListener('click', () => {
+  if(passwordInput.type === 'password') {
+    passwordInput.type = 'text';  // نمایش رمز
+    togglePassword.textContent = '🙈'; // تغییر ایکون چشم بسته
+  } else {
+    passwordInput.type = 'password';  // مخفی کردن رمز
+    togglePassword.textContent = '👁'; // بازگشت ایکون چشم باز
+  }
+});
+
+// validation
+const registerBtn = document.getElementById('registerBtn');
+const nameInput = document.getElementById('name');
+const phoneInput = document.getElementById('phone');
+const emailInput = document.getElementById('email');
+const errorMsg = document.getElementById('errorMsg');
+
+registerBtn.addEventListener('click', () => {
+  const name = nameInput.value.trim();
+  const phone = phoneInput.value.trim();
+  const email = emailInput.value.trim();
+  const password = passwordInput.value.trim();
+
+  const phoneRegex = /^09\d{9}$/; // شماره موبایل باید 09 شروع شود و 11 رقم باشد
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/; // ایمیل استاندارد
+  const passwordRegex = /^[^\u0600-\u06FF]+$/; // رمز عبور نباید شامل حروف فارسی/عربی باشد
+
+  let message = "";
+
+  if (!name) {
+    message = "لطفاً نام خود را وارد کنید!";
+  } else if (!phone || !phoneRegex.test(phone)) {
+    message = "شماره موبایل معتبر نیست!";
+  } else if (!email || !emailRegex.test(email)) {
+    message = "ایمیل وارد شده معتبر نیست!";
+  } else if (!password) {
+    message = "لطفاً رمز عبور را وارد کنید!";
+  } else if (!passwordRegex.test(password)) {
+    message = "رمز عبور نباید شامل حروف فارسی یا عربی باشد!";
+  }
+
+  if (message) {
+    errorMsg.textContent = message;
+    errorMsg.style.display = "block";
+  } else {
+    errorMsg.style.display = "none";
+    alert("ثبت نام موفق! می‌توانید داده‌ها را به PHP ارسال کنید.");
+  }
+});
+</script>
+
+  </body>
+</html>

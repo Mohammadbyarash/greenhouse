@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="fa">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login</title>
+    <link rel="stylesheet" href="../style/login.css" />
+    <link rel="icon" href="../image/logo.png" />
+  </head>
+  <body>
+    <form action="">
+      <h1>ورود به پنل</h1>
+<div>
+  <label for="email">ادرس ایمیل را وارد کنید</label>
+  <input type="text" id="email" />
+</div>
+
+<div class="password-field">
+  <label for="password">رمز عبور را وارد کنید</label>
+  <input type="password" id="password" />
+  <span class="toggle-password">&#128065;</span>
+</div>
+
+<input type="button" class="neon-btn" id="loginBtn" value="وارد شوید">
+<p id="errorMsg" style="color:#f33; text-align:center; margin-top:10px; display:none;"></p>
+
+
+      <a href="../html/phon.html">ورود با شماره ی <span>موبایل</span></a>
+      <a href="../html/recovery.html">رمز عبور خود را فراموش کردی؟</a>
+      <div class="a">
+      <p>ایا حساب کاربری ندارید؟</p>
+<a href="../html/sign.html">ثبت نام کنید</a>
+      </div>
+    </form>
+
+
+<script>
+  // toggle password
+  const togglePassword = document.querySelector('.toggle-password');
+  const passwordInput = document.getElementById('password');
+
+  togglePassword.addEventListener('click', () => {
+    if (passwordInput.type === 'password') {
+      passwordInput.type = 'text';
+      togglePassword.textContent = '🙈';
+    } else {
+      passwordInput.type = 'password';
+      togglePassword.textContent = '👁';
+    }
+  });
+
+  // validation
+  const loginBtn = document.getElementById('loginBtn');
+  const emailInput = document.getElementById('email');
+  const errorMsg = document.getElementById('errorMsg');
+
+  loginBtn.addEventListener('click', () => {
+    const email = emailInput.value.trim();
+    const password = passwordInput.value.trim();
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const noPersianRegex = /^[^\u0600-\u06FF]+$/;
+
+    if (!email || !password) {
+      showError("لطفاً همه فیلدها را پر کنید!");
+    } 
+    else if (!emailRegex.test(email)) {
+      showError("فرمت ایمیل صحیح نیست!");
+    } 
+    else if (!noPersianRegex.test(password)) {
+      showError("رمز عبور نباید شامل حروف فارسی یا عربی باشد!");
+    } 
+    else {
+      errorMsg.style.display = "none";
+      alert("ورود موفق ✅ (آماده ارسال به PHP)");
+    }
+  });
+
+  function showError(text) {
+    errorMsg.textContent = text;
+    errorMsg.style.display = "block";
+  }
+</script>
+
+
+</body>
+</html>

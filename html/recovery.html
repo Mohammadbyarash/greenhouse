@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="fa">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>بازیابی</title>
+    <link rel="stylesheet" href="../style/login.css" />
+    <link rel="icon" href="../image/logo.png" />
+  </head>
+  <body>
+    <form action="">
+      <h1>بازیابی رمز عبور</h1>
+<div>
+  <label for="email">ادرس ایمیل را وارد کنید</label>
+  <input type="text" id="email" />
+</div>
+
+
+
+<input type="button" class="neon-btn" id="loginBtn" value="وارد شوید">
+<p id="errorMsg" style="color:#f33; text-align:center; margin-top:10px; display:none;"></p>
+
+
+      <a href="../html/phon.html">ورود با شماره ی <span>موبایل</span></a>
+      
+           <div class="a">
+      <p>ایا حساب کاربری ندارید؟</p>
+<a href="../html/sign.html">ثبت نام کنید</a>
+      </div>
+    </form>
+
+
+<script>
+
+
+  // validation
+  const loginBtn = document.getElementById('loginBtn');
+  const emailInput = document.getElementById('email');
+  const errorMsg = document.getElementById('errorMsg');
+
+  loginBtn.addEventListener('click', () => {
+    const email = emailInput.value.trim();
+    
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const noPersianRegex = /^[^\u0600-\u06FF]+$/;
+
+    if (!email) {
+      showError("لطفاً همه فیلدها را پر کنید!");
+    } 
+    else if (!emailRegex.test(email)) {
+      showError("فرمت ایمیل صحیح نیست!");
+    } 
+    
+    else {
+      errorMsg.style.display = "none";
+      alert("به شما ایمیل داده شد");
+    }
+  });
+
+  function showError(text) {
+    errorMsg.textContent = text;
+    errorMsg.style.display = "block";
+  }
+</script>
+
+
+</body>
+</html>

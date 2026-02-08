@@ -1,0 +1,1737 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>هشدارها - داشبورد گلخانه هوشمند</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #0a0e1a 0%, #1a1f35 100%);
+            color: #e1e8f0;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* Animated Background */
+        .bg-gradient {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            opacity: 0.3;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(59, 130, 246, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(139, 92, 246, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 40% 20%, rgba(239, 68, 68, 0.1) 0%, transparent 50%);
+            animation: bgMove 20s ease infinite;
+        }
+
+        @keyframes bgMove {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(30px, -30px); }
+        }
+
+        /* Layout */
+        .container {
+            display: flex;
+            min-height: 100vh;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 260px;
+            background: rgba(15, 20, 35, 0.8);
+            backdrop-filter: blur(20px);
+            border-left: 1px solid rgba(59, 130, 246, 0.1);
+            padding: 1.5rem 0;
+            position: fixed;
+            right: 0;
+            top: 0;
+            height: 100vh;
+            z-index: 100;
+            transition: transform 0.3s;
+            overflow-y: auto;
+        }
+
+        .sidebar-header {
+            padding: 0 1.5rem 2rem;
+            border-bottom: 1px solid rgba(59, 130, 246, 0.1);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #60a5fa;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .sidebar-nav {
+            padding: 2rem 0;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.875rem 1.5rem;
+            color: #94a3b8;
+            text-decoration: none;
+            transition: all 0.3s;
+            cursor: pointer;
+            border-right: 3px solid transparent;
+            position: relative;
+        }
+
+        .nav-item:hover {
+            background: rgba(59, 130, 246, 0.05);
+            color: #e1e8f0;
+        }
+
+        .nav-item.active {
+            background: rgba(59, 130, 246, 0.1);
+            color: #60a5fa;
+            border-right-color: #3b82f6;
+            box-shadow: inset 0 0 20px rgba(59, 130, 246, 0.1);
+        }
+
+        .nav-item.active::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: linear-gradient(180deg, transparent, #3b82f6, transparent);
+        }
+
+        .nav-item svg {
+            width: 20px;
+            height: 20px;
+            stroke: currentColor;
+        }
+
+        /* Hamburger Menu */
+        .hamburger {
+            display: none;
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            z-index: 1000;
+            width: 46px;
+            height: 46px;
+            background: rgba(15, 20, 35, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .hamburger:hover {
+            background: rgba(59, 130, 246, 0.1);
+            box-shadow: 0 4px 20px rgba(59, 130, 246, 0.3);
+        }
+
+        .hamburger svg {
+            width: 24px;
+            height: 24px;
+            stroke: #60a5fa;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            padding: 2rem;
+            margin-right: 260px;
+            transition: margin-right 0.3s;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid rgba(59, 130, 246, 0.1);
+        }
+
+        .header-left h1 {
+            font-size: 1.875rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, #60a5fa, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header-subtitle {
+            color: #94a3b8;
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            border-radius: 8px;
+            font-size: 0.875rem;
+            color: #10b981;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: #10b981;
+            border-radius: 50%;
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .notification-btn {
+            position: relative;
+            width: 42px;
+            height: 42px;
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .notification-btn:hover {
+            background: rgba(59, 130, 246, 0.2);
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.3);
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -4px;
+            left: -4px;
+            background: linear-gradient(135deg, #ef4444, #f97316);
+            color: white;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            border: 2px solid #0a0e1a;
+        }
+
+        .user-avatar {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            border: 2px solid rgba(59, 130, 246, 0.3);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .user-avatar:hover {
+            border-color: #3b82f6;
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.4);
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: rgba(15, 20, 35, 0.6);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(59, 130, 246, 0.15);
+            border-radius: 16px;
+            padding: 1.5rem;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), transparent);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(59, 130, 246, 0.3);
+            box-shadow: 0 10px 40px rgba(59, 130, 246, 0.2);
+        }
+
+        .stat-card:hover::before {
+            opacity: 1;
+        }
+
+        .stat-card.critical {
+            border-color: rgba(239, 68, 68, 0.3);
+            box-shadow: 0 0 30px rgba(239, 68, 68, 0.15);
+        }
+
+        .stat-card.critical::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            left: 0;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #ef4444);
+        }
+
+        .stat-card.warning {
+            border-color: rgba(245, 158, 11, 0.3);
+            box-shadow: 0 0 30px rgba(245, 158, 11, 0.15);
+        }
+
+        .stat-card.warning::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            left: 0;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #f59e0b);
+        }
+
+        .stat-card.success {
+            border-color: rgba(16, 185, 129, 0.3);
+            box-shadow: 0 0 30px rgba(16, 185, 129, 0.15);
+        }
+
+        .stat-card.success::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            left: 0;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #10b981);
+        }
+
+        .stat-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+
+        .stat-icon-wrapper {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .stat-icon-wrapper.critical {
+            background: rgba(239, 68, 68, 0.1);
+            box-shadow: 0 0 20px rgba(239, 68, 68, 0.3);
+        }
+
+        .stat-icon-wrapper.warning {
+            background: rgba(245, 158, 11, 0.1);
+            box-shadow: 0 0 20px rgba(245, 158, 11, 0.3);
+        }
+
+        .stat-icon-wrapper.info {
+            background: rgba(59, 130, 246, 0.1);
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.3);
+        }
+
+        .stat-icon-wrapper.success {
+            background: rgba(16, 185, 129, 0.1);
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.3);
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #60a5fa, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-label {
+            color: #94a3b8;
+            font-size: 0.875rem;
+        }
+
+        .stat-trend {
+            display: flex;
+            align-items: center;
+            gap: 0.375rem;
+            font-size: 0.8rem;
+            margin-top: 0.5rem;
+        }
+
+        .stat-trend.up {
+            color: #ef4444;
+        }
+
+        .stat-trend.down {
+            color: #10b981;
+        }
+
+        /* Filter Section */
+        .filter-section {
+            background: rgba(15, 20, 35, 0.6);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(59, 130, 246, 0.15);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .filter-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .filter-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #e1e8f0;
+        }
+
+        .filter-actions {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            position: relative;
+        }
+
+        .search-input {
+            width: 280px;
+            padding: 0.625rem 1rem 0.625rem 2.5rem;
+            background: rgba(59, 130, 246, 0.05);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            border-radius: 10px;
+            color: #e1e8f0;
+            font-size: 0.875rem;
+            transition: all 0.3s;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .search-icon {
+            position: absolute;
+            right: 0.875rem;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 16px;
+            height: 16px;
+            color: #94a3b8;
+        }
+
+        .filter-tabs {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-tab {
+            padding: 0.625rem 1.25rem;
+            background: rgba(59, 130, 246, 0.05);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            border-radius: 10px;
+            color: #94a3b8;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.875rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .filter-tab:hover {
+            background: rgba(59, 130, 246, 0.1);
+            color: #e1e8f0;
+        }
+
+        .filter-tab.active {
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            border-color: transparent;
+            color: white;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+
+        .tab-count {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 0.125rem 0.5rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        /* Alerts List */
+        .alerts-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .alert-card {
+            background: rgba(15, 20, 35, 0.6);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(59, 130, 246, 0.15);
+            border-radius: 16px;
+            padding: 1.5rem;
+            transition: all 0.3s;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .alert-card::before {
+            content: '';
+            position: absolute;
+            right: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: var(--alert-color);
+            border-radius: 0 16px 16px 0;
+        }
+
+        .alert-card.critical {
+            --alert-color: #ef4444;
+            border-color: rgba(239, 68, 68, 0.3);
+        }
+
+        .alert-card.warning {
+            --alert-color: #f59e0b;
+            border-color: rgba(245, 158, 11, 0.3);
+        }
+
+        .alert-card.info {
+            --alert-color: #3b82f6;
+            border-color: rgba(59, 130, 246, 0.3);
+        }
+
+        .alert-card.resolved {
+            --alert-color: #10b981;
+            border-color: rgba(16, 185, 129, 0.3);
+            opacity: 0.7;
+        }
+
+        .alert-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(var(--alert-color-rgb), 0.2);
+        }
+
+        .alert-card.critical:hover {
+            box-shadow: 0 8px 30px rgba(239, 68, 68, 0.25);
+        }
+
+        .alert-card.warning:hover {
+            box-shadow: 0 8px 30px rgba(245, 158, 11, 0.25);
+        }
+
+        .alert-card.info:hover {
+            box-shadow: 0 8px 30px rgba(59, 130, 246, 0.25);
+        }
+
+        .alert-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .alert-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .alert-icon.critical {
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+            box-shadow: 0 0 20px rgba(239, 68, 68, 0.3);
+        }
+
+        .alert-icon.warning {
+            background: rgba(245, 158, 11, 0.1);
+            color: #f59e0b;
+            box-shadow: 0 0 20px rgba(245, 158, 11, 0.3);
+        }
+
+        .alert-icon.info {
+            background: rgba(59, 130, 246, 0.1);
+            color: #3b82f6;
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.3);
+        }
+
+        .alert-icon.resolved {
+            background: rgba(16, 185, 129, 0.1);
+            color: #10b981;
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.3);
+        }
+
+        .alert-content {
+            flex: 1;
+        }
+
+        .alert-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: #e1e8f0;
+            margin-bottom: 0.5rem;
+        }
+
+        .alert-description {
+            color: #94a3b8;
+            font-size: 0.875rem;
+            line-height: 1.5;
+            margin-bottom: 1rem;
+        }
+
+        .alert-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .alert-meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.8rem;
+            color: #94a3b8;
+        }
+
+        .alert-meta-item svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .alert-value {
+            color: #e1e8f0;
+            font-weight: 600;
+        }
+
+        .alert-severity {
+            padding: 0.375rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.375rem;
+        }
+
+        .alert-severity.critical {
+            background: rgba(239, 68, 68, 0.15);
+            color: #ef4444;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .alert-severity.warning {
+            background: rgba(245, 158, 11, 0.15);
+            color: #f59e0b;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+
+        .alert-severity.info {
+            background: rgba(59, 130, 246, 0.15);
+            color: #3b82f6;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+
+        .alert-actions {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .alert-btn {
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .alert-btn.primary {
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            color: white;
+            border: 1px solid transparent;
+        }
+
+        .alert-btn.primary:hover {
+            box-shadow: 0 4px 16px rgba(59, 130, 246, 0.4);
+            transform: translateY(-1px);
+        }
+
+        .alert-btn.secondary {
+            background: rgba(59, 130, 246, 0.1);
+            color: #60a5fa;
+            border: 1px solid rgba(59, 130, 246, 0.2);
+        }
+
+        .alert-btn.secondary:hover {
+            background: rgba(59, 130, 246, 0.2);
+        }
+
+        .alert-btn.success {
+            background: rgba(16, 185, 129, 0.1);
+            color: #10b981;
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        .alert-btn.success:hover {
+            background: rgba(16, 185, 129, 0.2);
+        }
+
+        /* Detail Panel */
+        .detail-panel {
+            position: fixed;
+            left: -600px;
+            top: 0;
+            width: 600px;
+            height: 100vh;
+            background: rgba(15, 20, 35, 0.95);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid rgba(59, 130, 246, 0.2);
+            padding: 2rem;
+            transition: left 0.3s;
+            z-index: 200;
+            overflow-y: auto;
+            box-shadow: 4px 0 24px rgba(0, 0, 0, 0.5);
+        }
+
+        .detail-panel.active {
+            left: 0;
+        }
+
+        .detail-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid rgba(59, 130, 246, 0.2);
+        }
+
+        .close-btn {
+            width: 36px;
+            height: 36px;
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .close-btn:hover {
+            background: rgba(239, 68, 68, 0.2);
+            border-color: rgba(239, 68, 68, 0.3);
+            transform: rotate(90deg);
+        }
+
+        .detail-alert-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .detail-alert-icon {
+            width: 64px;
+            height: 64px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .detail-alert-icon.critical {
+            background: rgba(239, 68, 68, 0.15);
+            color: #ef4444;
+            box-shadow: 0 0 30px rgba(239, 68, 68, 0.3);
+        }
+
+        .detail-alert-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #e1e8f0;
+            margin-bottom: 0.25rem;
+        }
+
+        .detail-alert-time {
+            color: #94a3b8;
+            font-size: 0.875rem;
+        }
+
+        .detail-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .detail-stat {
+            background: rgba(59, 130, 246, 0.05);
+            border: 1px solid rgba(59, 130, 246, 0.1);
+            border-radius: 12px;
+            padding: 1rem;
+        }
+
+        .detail-stat-label {
+            color: #94a3b8;
+            font-size: 0.75rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .detail-stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #60a5fa, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .detail-chart {
+            height: 250px;
+            background: rgba(59, 130, 246, 0.03);
+            border: 1px solid rgba(59, 130, 246, 0.1);
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            padding: 1rem;
+        }
+
+        .detail-section {
+            margin-bottom: 2rem;
+        }
+
+        .detail-section-title {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 1rem;
+        }
+
+        .timeline {
+            position: relative;
+            padding-right: 2rem;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            right: 0;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(180deg, #3b82f6, transparent);
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-bottom: 1.5rem;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            right: -6px;
+            top: 6px;
+            width: 10px;
+            height: 10px;
+            background: #3b82f6;
+            border-radius: 50%;
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.5);
+        }
+
+        .timeline-content {
+            background: rgba(59, 130, 246, 0.05);
+            border: 1px solid rgba(59, 130, 246, 0.1);
+            border-radius: 10px;
+            padding: 1rem;
+        }
+
+        .timeline-title {
+            font-weight: 600;
+            color: #e1e8f0;
+            margin-bottom: 0.25rem;
+            font-size: 0.9rem;
+        }
+
+        .timeline-description {
+            color: #94a3b8;
+            font-size: 0.8rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .timeline-time {
+            color: #60a5fa;
+            font-size: 0.75rem;
+        }
+
+        /* Canvas */
+        canvas {
+            width: 100% !important;
+            height: 100% !important;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .stats-grid {
+                grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            }
+
+            .search-input {
+                width: 200px;
+            }
+
+            .detail-panel {
+                width: 450px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .hamburger {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .sidebar {
+                transform: translateX(100%);
+            }
+
+            .sidebar.active {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-right: 0;
+                padding: 1rem;
+                padding-top: 5rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+
+            .filter-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .search-input {
+                width: 100%;
+            }
+
+            .detail-panel {
+                width: 100%;
+                left: -100%;
+            }
+
+            .alert-meta {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            .alert-actions {
+                width: 100%;
+            }
+
+            .alert-btn {
+                flex: 1;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Background Gradient -->
+    <div class="bg-gradient"></div>
+
+    <!-- Hamburger Menu -->
+    <div class="hamburger" id="hamburger">
+        <svg id="menuIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="3" y1="12" x2="21" y2="12"/>
+            <line x1="3" y1="6" x2="21" y2="6"/>
+            <line x1="3" y1="18" x2="21" y2="18"/>
+        </svg>
+        <svg id="closeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="display: none;">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+    </div>
+
+    <div class="container">
+        <!-- Sidebar -->
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <div class="logo-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+                            <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                            <path d="M2 17l10 5 10-5"/>
+                            <path d="M2 12l10 5 10-5"/>
+                        </svg>
+                    </div>
+                    <span>گلخانه هوشمند</span>
+                </div>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="dashbord.html" class="nav-item">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="7" height="7"/>
+                        <rect x="14" y="3" width="7" height="7"/>
+                        <rect x="14" y="14" width="7" height="7"/>
+                        <rect x="3" y="14" width="7" height="7"/>
+                    </svg>
+                    <span>داشبورد</span>
+                </a>
+                <a href="Sensors.html" class="nav-item">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M12 1v6m0 6v6m9.66-7H15m-6 0H1m14.66 3.66l-4.24-4.24m-2.83 0L3.34 16.66M20.66 7.34l-4.24 4.24m-2.83 0L9.34 7.34"/>
+                    </svg>
+                    <span>سنسورها</span>
+                </a>
+                <a href="alerts.html" class="nav-item active">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                        <line x1="12" y1="9" x2="12" y2="13"/>
+                        <line x1="12" y1="17" x2="12.01" y2="17"/>
+                    </svg>
+                    <span>هشدارها</span>
+                </a>
+                <a href="#" class="nav-item">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                        <polyline points="7 10 12 15 17 10"/>
+                        <line x1="12" y1="15" x2="12" y2="3"/>
+                    </svg>
+                    <span>تحلیل و آمار</span>
+                </a>
+                <a href="#" class="nav-item">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                        <polyline points="14 2 14 8 20 8"/>
+                    </svg>
+                    <span>گزارشات</span>
+                </a>
+                <a href="#" class="nav-item">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                    </svg>
+                    <span>تنظیمات</span>
+                </a>
+            </nav>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-left">
+                    <h1>مدیریت هشدارها</h1>
+                    <p class="header-subtitle">مانیتورینگ و پیگیری هشدارهای سیستم</p>
+                </div>
+                <div class="header-right">
+                    <div class="status-badge">
+                        <span class="status-dot"></span>
+                        <span>سیستم آنلاین</span>
+                    </div>
+                    <div class="notification-btn">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2">
+                            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                            <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                        </svg>
+                        <span class="notification-badge" id="totalAlerts">7</span>
+                    </div>
+                    <img src="https://i.pravatar.cc/80?img=33" alt="User" class="user-avatar">
+                </div>
+            </header>
+
+            <!-- Stats Grid -->
+            <div class="stats-grid">
+                <div class="stat-card critical">
+                    <div class="stat-header">
+                        <div class="stat-icon-wrapper critical">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"/>
+                                <line x1="12" y1="8" x2="12" y2="12"/>
+                                <line x1="12" y1="16" x2="12.01" y2="16"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="stat-value" id="criticalCount">2</div>
+                    <div class="stat-label">هشدارهای بحرانی</div>
+                    <div class="stat-trend up">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/>
+                        </svg>
+                        <span>+1 نسبت به دیروز</span>
+                    </div>
+                </div>
+
+                <div class="stat-card warning">
+                    <div class="stat-header">
+                        <div class="stat-icon-wrapper warning">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2">
+                                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                                <line x1="12" y1="9" x2="12" y2="13"/>
+                                <line x1="12" y1="17" x2="12.01" y2="17"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="stat-value" id="warningCount">3</div>
+                    <div class="stat-label">هشدارهای متوسط</div>
+                    <div class="stat-trend down">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/>
+                        </svg>
+                        <span>-2 نسبت به دیروز</span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon-wrapper info">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"/>
+                                <line x1="12" y1="16" x2="12" y2="12"/>
+                                <line x1="12" y1="8" x2="12.01" y2="8"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="stat-value" id="infoCount">2</div>
+                    <div class="stat-label">هشدارهای اطلاعاتی</div>
+                    <div class="stat-trend down">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/>
+                        </svg>
+                        <span>بدون تغییر</span>
+                    </div>
+                </div>
+
+                <div class="stat-card success">
+                    <div class="stat-header">
+                        <div class="stat-icon-wrapper success">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2">
+                                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                                <polyline points="22 4 12 14.01 9 11.01"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="stat-value" id="resolvedCount">12</div>
+                    <div class="stat-label">حل شده امروز</div>
+                    <div class="stat-trend down">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/>
+                        </svg>
+                        <span>+5 نسبت به دیروز</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filter Section -->
+            <div class="filter-section">
+                <div class="filter-header">
+                    <h3 class="filter-title">فیلتر هشدارها</h3>
+                    <div class="filter-actions">
+                        <div class="search-box">
+                            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="11" cy="11" r="8"/>
+                                <path d="m21 21-4.35-4.35"/>
+                            </svg>
+                            <input type="text" class="search-input" placeholder="جستجو در هشدارها..." id="searchInput">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="filter-tabs">
+                    <button class="filter-tab active" data-filter="all">
+                        همه
+                        <span class="tab-count" id="countAll">7</span>
+                    </button>
+                    <button class="filter-tab" data-filter="active">
+                        فعال
+                        <span class="tab-count" id="countActive">7</span>
+                    </button>
+                    <button class="filter-tab" data-filter="critical">
+                        بحرانی
+                        <span class="tab-count" id="countCritical">2</span>
+                    </button>
+                    <button class="filter-tab" data-filter="warning">
+                        هشدار
+                        <span class="tab-count" id="countWarning">3</span>
+                    </button>
+                    <button class="filter-tab" data-filter="info">
+                        اطلاعات
+                        <span class="tab-count" id="countInfo">2</span>
+                    </button>
+                    <button class="filter-tab" data-filter="resolved">
+                        حل شده
+                        <span class="tab-count" id="countResolved">0</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Alerts List -->
+            <div class="alerts-list" id="alertsList">
+                <!-- Alerts will be dynamically added here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Detail Panel -->
+    <div class="detail-panel" id="detailPanel">
+        <div class="detail-header">
+            <div class="detail-alert-info">
+                <div class="detail-alert-icon critical" id="detailIcon">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/>
+                        <line x1="12" y1="8" x2="12" y2="12"/>
+                        <line x1="12" y1="16" x2="12.01" y2="16"/>
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="detail-alert-title" id="detailTitle">دمای داخل گلخانه بالا</h3>
+                    <p class="detail-alert-time" id="detailTime">15 دقیقه پیش</p>
+                </div>
+            </div>
+            <div class="close-btn" onclick="closeDetailPanel()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2">
+                    <line x1="18" y1="6" x2="6" y2="18"/>
+                    <line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+            </div>
+        </div>
+
+        <div class="detail-stats">
+            <div class="detail-stat">
+                <div class="detail-stat-label">مقدار فعلی</div>
+                <div class="detail-stat-value" id="detailCurrentValue">32.5°C</div>
+            </div>
+            <div class="detail-stat">
+                <div class="detail-stat-label">حداکثر مجاز</div>
+                <div class="detail-stat-value" id="detailMaxValue">30°C</div>
+            </div>
+            <div class="detail-stat">
+                <div class="detail-stat-label">موقعیت</div>
+                <div class="detail-stat-value" id="detailLocation">بخش A</div>
+            </div>
+            <div class="detail-stat">
+                <div class="detail-stat-label">تعداد رخداد</div>
+                <div class="detail-stat-value" id="detailOccurrences">3</div>
+            </div>
+        </div>
+
+        <div class="detail-chart">
+            <canvas id="detailChartCanvas"></canvas>
+        </div>
+
+        <div class="detail-section">
+            <h4 class="detail-section-title">تاریخچه هشدار</h4>
+            <div class="timeline">
+                <div class="timeline-item">
+                    <div class="timeline-content">
+                        <div class="timeline-title">هشدار فعال شد</div>
+                        <div class="timeline-description">دما از حد مجاز 30°C عبور کرد و به 32.5°C رسید</div>
+                        <div class="timeline-time">15 دقیقه پیش</div>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-content">
+                        <div class="timeline-title">اعلان ارسال شد</div>
+                        <div class="timeline-description">اعلان به ایمیل و SMS ارسال شد</div>
+                        <div class="timeline-time">14 دقیقه پیش</div>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-content">
+                        <div class="timeline-title">سیستم خنک‌سازی فعال شد</div>
+                        <div class="timeline-description">سیستم به صورت خودکار فعال شد</div>
+                        <div class="timeline-time">12 دقیقه پیش</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="detail-section">
+            <h4 class="detail-section-title">اقدامات پیشنهادی</h4>
+            <div class="alert-actions" style="width: 100%;">
+                <button class="alert-btn success" style="flex: 1;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="20 6 9 17 4 12"/>
+                    </svg>
+                    علامت‌گذاری حل شد
+                </button>
+                <button class="alert-btn secondary" style="flex: 1;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                    </svg>
+                    ویرایش
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample alerts data
+        const alertsData = [
+            {
+                id: 1,
+                title: 'دمای داخل گلخانه بالا',
+                description: 'دمای داخل گلخانه از حد مجاز 30 درجه عبور کرده و به 32.5 درجه رسیده است. نیاز به فعال‌سازی سیستم خنک‌سازی',
+                severity: 'critical',
+                sensor: 'سنسور دما #1',
+                location: 'بخش A',
+                currentValue: '32.5°C',
+                threshold: '30°C',
+                time: '15 دقیقه پیش',
+                occurrences: 3,
+                status: 'active',
+                icon: '<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>'
+            },
+            {
+                id: 2,
+                title: 'رطوبت خاک پایین',
+                description: 'رطوبت خاک در بخش میانی به زیر 40% رسیده است. سیستم آبیاری باید فوراً فعال شود',
+                severity: 'critical',
+                sensor: 'سنسور خاک #2',
+                location: 'بخش B',
+                currentValue: '38%',
+                threshold: '40%',
+                time: '25 دقیقه پیش',
+                occurrences: 2,
+                status: 'active',
+                icon: '<path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>'
+            },
+            {
+                id: 3,
+                title: 'اختلاف دمای داخل و خارج بالا',
+                description: 'اختلاف دما بین داخل و خارج گلخانه به 8 درجه رسیده - بررسی سیستم عایق‌بندی پیشنهاد می‌شود',
+                severity: 'warning',
+                sensor: 'سنسور دما #1 و #3',
+                location: 'کل گلخانه',
+                currentValue: '8°C',
+                threshold: '6°C',
+                time: '1 ساعت پیش',
+                occurrences: 1,
+                status: 'active',
+                icon: '<path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/>'
+            },
+            {
+                id: 4,
+                title: 'باتری سنسور رطوبت ضعیف',
+                description: 'باتری سنسور رطوبت #5 به زیر 20% رسیده است. نیاز به تعویض یا شارژ',
+                severity: 'warning',
+                sensor: 'سنسور رطوبت #5',
+                location: 'بخش C',
+                currentValue: '18%',
+                threshold: '20%',
+                time: '2 ساعت پیش',
+                occurrences: 1,
+                status: 'active',
+                icon: '<rect x="1" y="6" width="18" height="12" rx="2" ry="2"/><line x1="23" y1="13" x2="23" y2="11"/>'
+            },
+            {
+                id: 5,
+                title: 'نور کافی نیست',
+                description: 'شدت نور در بخش شرقی کمتر از حد استاندارد 5000 لوکس است',
+                severity: 'warning',
+                sensor: 'سنسور نور #3',
+                location: 'بخش شرقی',
+                currentValue: '4200 lux',
+                threshold: '5000 lux',
+                time: '3 ساعت پیش',
+                occurrences: 5,
+                status: 'active',
+                icon: '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>'
+            },
+            {
+                id: 6,
+                title: 'زمان کوددهی نزدیک است',
+                description: 'بر اساس برنامه زمان‌بندی شده، کوددهی دوره‌ای در 2 روز آینده پیشنهاد می‌شود',
+                severity: 'info',
+                sensor: 'سیستم برنامه‌ریزی',
+                location: 'کل گلخانه',
+                currentValue: '2 روز',
+                threshold: '7 روز',
+                time: '4 ساعت پیش',
+                occurrences: 1,
+                status: 'active',
+                icon: '<circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>'
+            },
+            {
+                id: 7,
+                title: 'سنسور نیاز به کالیبراسیون',
+                description: 'سنسور CO2 #2 از آخرین کالیبراسیون 6 ماه گذشته - کالیبراسیون مجدد پیشنهاد می‌شود',
+                severity: 'info',
+                sensor: 'سنسور CO2 #2',
+                location: 'بخش B',
+                currentValue: '6 ماه',
+                threshold: '6 ماه',
+                time: '1 روز پیش',
+                occurrences: 1,
+                status: 'active',
+                icon: '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>'
+            }
+        ];
+
+        let currentFilter = 'all';
+
+        // Render alerts
+        function renderAlerts(filter = 'all', searchTerm = '') {
+            const alertsList = document.getElementById('alertsList');
+            alertsList.innerHTML = '';
+
+            let filtered = alertsData.filter(alert => {
+                const matchesFilter = filter === 'all' || 
+                                     filter === 'active' && alert.status === 'active' ||
+                                     filter === alert.severity;
+                const matchesSearch = searchTerm === '' || 
+                                     alert.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                                     alert.description.toLowerCase().includes(searchTerm.toLowerCase());
+                return matchesFilter && matchesSearch;
+            });
+
+            filtered.forEach(alert => {
+                const alertCard = document.createElement('div');
+                alertCard.className = `alert-card ${alert.severity} ${alert.status}`;
+                alertCard.onclick = () => openDetailPanel(alert);
+
+                alertCard.innerHTML = `
+                    <div class="alert-header">
+                        <div class="alert-icon ${alert.severity}">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                ${alert.icon}
+                            </svg>
+                        </div>
+                        <div class="alert-content">
+                            <h3 class="alert-title">${alert.title}</h3>
+                            <p class="alert-description">${alert.description}</p>
+                            
+                            <div class="alert-meta">
+                                <div class="alert-meta-item">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <circle cx="12" cy="12" r="3"/>
+                                        <path d="M12 1v6m0 6v6"/>
+                                    </svg>
+                                    <span>${alert.sensor}</span>
+                                </div>
+                                <div class="alert-meta-item">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                                        <circle cx="12" cy="10" r="3"/>
+                                    </svg>
+                                    <span>${alert.location}</span>
+                                </div>
+                                <div class="alert-meta-item">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/>
+                                    </svg>
+                                    <span class="alert-value">${alert.currentValue}</span>
+                                </div>
+                                <div class="alert-meta-item">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <circle cx="12" cy="12" r="10"/>
+                                        <polyline points="12 6 12 12 16 14"/>
+                                    </svg>
+                                    <span>${alert.time}</span>
+                                </div>
+                            </div>
+
+                            <div class="alert-actions">
+                                <button class="alert-btn primary" onclick="event.stopPropagation(); viewDetails(${alert.id})">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                                        <circle cx="12" cy="12" r="3"/>
+                                    </svg>
+                                    مشاهده جزئیات
+                                </button>
+                                <button class="alert-btn success" onclick="event.stopPropagation(); resolveAlert(${alert.id})">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <polyline points="20 6 9 17 4 12"/>
+                                    </svg>
+                                    حل شد
+                                </button>
+                                <span class="alert-severity ${alert.severity}">
+                                    ${alert.severity === 'critical' ? 'بحرانی' : alert.severity === 'warning' ? 'هشدار' : 'اطلاعات'}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                alertsList.appendChild(alertCard);
+            });
+
+            // Update counts
+            updateCounts();
+        }
+
+        // Update counts
+        function updateCounts() {
+            const critical = alertsData.filter(a => a.severity === 'critical' && a.status === 'active').length;
+            const warning = alertsData.filter(a => a.severity === 'warning' && a.status === 'active').length;
+            const info = alertsData.filter(a => a.severity === 'info' && a.status === 'active').length;
+            const active = critical + warning + info;
+            const resolved = alertsData.filter(a => a.status === 'resolved').length;
+
+            document.getElementById('criticalCount').textContent = critical;
+            document.getElementById('warningCount').textContent = warning;
+            document.getElementById('infoCount').textContent = info;
+            document.getElementById('resolvedCount').textContent = resolved;
+
+            document.getElementById('countAll').textContent = alertsData.length;
+            document.getElementById('countActive').textContent = active;
+            document.getElementById('countCritical').textContent = critical;
+            document.getElementById('countWarning').textContent = warning;
+            document.getElementById('countInfo').textContent = info;
+            document.getElementById('countResolved').textContent = resolved;
+            document.getElementById('totalAlerts').textContent = active;
+        }
+
+        // Filter tabs
+        document.querySelectorAll('.filter-tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+                currentFilter = this.dataset.filter;
+                renderAlerts(currentFilter, document.getElementById('searchInput').value);
+            });
+        });
+
+        // Search
+        document.getElementById('searchInput').addEventListener('input', function(e) {
+            renderAlerts(currentFilter, e.target.value);
+        });
+
+        // Open detail panel
+        function openDetailPanel(alert) {
+            const panel = document.getElementById('detailPanel');
+            panel.classList.add('active');
+
+            document.getElementById('detailTitle').textContent = alert.title;
+            document.getElementById('detailTime').textContent = alert.time;
+            document.getElementById('detailCurrentValue').textContent = alert.currentValue;
+            document.getElementById('detailMaxValue').textContent = alert.threshold;
+            document.getElementById('detailLocation').textContent = alert.location;
+            document.getElementById('detailOccurrences').textContent = alert.occurrences;
+
+            const iconEl = document.getElementById('detailIcon');
+            iconEl.className = `detail-alert-icon ${alert.severity}`;
+            iconEl.querySelector('svg').innerHTML = alert.icon;
+
+            // Draw chart
+            drawDetailChart();
+        }
+
+        function closeDetailPanel() {
+            document.getElementById('detailPanel').classList.remove('active');
+        }
+
+        function viewDetails(id) {
+            const alert = alertsData.find(a => a.id === id);
+            if (alert) openDetailPanel(alert);
+        }
+
+        function resolveAlert(id) {
+            const alert = alertsData.find(a => a.id === id);
+            if (alert) {
+                alert.status = 'resolved';
+                renderAlerts(currentFilter, document.getElementById('searchInput').value);
+            }
+        }
+
+        // Detail Chart
+        function drawDetailChart() {
+            const canvas = document.getElementById('detailChartCanvas');
+            const ctx = canvas.getContext('2d');
+            
+            canvas.width = canvas.parentElement.offsetWidth - 32;
+            canvas.height = canvas.parentElement.offsetHeight - 32;
+
+            const width = canvas.width;
+            const height = canvas.height;
+            const padding = 30;
+
+            ctx.clearRect(0, 0, width, height);
+
+            // Sample data
+            const data = [];
+            for (let i = 0; i < 30; i++) {
+                data.push(60 + Math.sin(i * 0.3) * 15 + (Math.random() - 0.5) * 5);
+            }
+
+            // Grid
+            ctx.strokeStyle = 'rgba(59, 130, 246, 0.1)';
+            ctx.lineWidth = 1;
+            for (let i = 0; i <= 4; i++) {
+                const y = padding + (height - padding * 2) * (i / 4);
+                ctx.beginPath();
+                ctx.moveTo(padding, y);
+                ctx.lineTo(width - padding, y);
+                ctx.stroke();
+            }
+
+            // Gradient
+            const gradient = ctx.createLinearGradient(0, padding, 0, height - padding);
+            gradient.addColorStop(0, 'rgba(239, 68, 68, 0.3)');
+            gradient.addColorStop(1, 'rgba(239, 68, 68, 0)');
+
+            ctx.beginPath();
+            ctx.moveTo(padding, height - padding);
+
+            for (let i = 0; i < data.length; i++) {
+                const x = padding + (width - padding * 2) * (i / (data.length - 1));
+                const y = padding + (height - padding * 2) * (1 - data[i] / 100);
+                ctx.lineTo(x, y);
+            }
+
+            ctx.lineTo(width - padding, height - padding);
+            ctx.closePath();
+            ctx.fillStyle = gradient;
+            ctx.fill();
+
+            // Line
+            ctx.beginPath();
+            ctx.strokeStyle = '#ef4444';
+            ctx.lineWidth = 2.5;
+            ctx.lineJoin = 'round';
+
+            for (let i = 0; i < data.length; i++) {
+                const x = padding + (width - padding * 2) * (i / (data.length - 1));
+                const y = padding + (height - padding * 2) * (1 - data[i] / 100);
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+
+            // Threshold line
+            ctx.beginPath();
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([5, 5]);
+            const thresholdY = padding + (height - padding * 2) * (1 - 70 / 100);
+            ctx.moveTo(padding, thresholdY);
+            ctx.lineTo(width - padding, thresholdY);
+            ctx.stroke();
+            ctx.setLineDash([]);
+        }
+
+        // Hamburger menu
+        const hamburger = document.getElementById('hamburger');
+        const sidebar = document.getElementById('sidebar');
+        const menuIcon = document.getElementById('menuIcon');
+        const closeIcon = document.getElementById('closeIcon');
+
+        hamburger.addEventListener('click', function() {
+            sidebar.classList.toggle('active');
+            if (sidebar.classList.contains('active')) {
+                menuIcon.style.display = 'none';
+                closeIcon.style.display = 'block';
+            } else {
+                menuIcon.style.display = 'block';
+                closeIcon.style.display = 'none';
+            }
+        });
+
+        // Initialize
+        renderAlerts();
+        console.log('صفحه هشدارها آماده است ✓');
+    </script>
+</body>
+</html>

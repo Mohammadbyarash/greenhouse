@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="fa">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ورود با موبایل</title>
+  <link rel="stylesheet" href="../style/login.css" />
+  <link rel="icon" href="../image/logo.png" />
+</head>
+<body>
+<form id="mobileForm">
+  <!-- لینک ورود با ایمیل -->
+  
+  <h1>ورود با موبایل</h1>
+  
+  <!-- شماره موبایل -->
+  <div id="phoneSection">
+      <label for="phone">شماره موبایل خود را وارد کنید</label>
+      <input type="text" id="phone" placeholder="مثال: 09123456789" />
+      <p id="phoneError" class="error-msg">شماره موبایل معتبر نیست!</p>
+    <input type="button" class="neon-btn" id="sendPhoneBtn" value="ارسال کد">
+</div>
+
+<!-- بخش OTP جایگزین شماره موبایل -->
+<div id="otpSection" style="display:none;">
+    <label for="otp">کدی که پیامک شده را وارد کنید</label>
+    <input type="text" id="otp" placeholder="کد 4 رقمی" maxlength="4">
+    <p id="otpMsg" class="error-msg">کدی که پیامک شده را وارد کنید</p>
+    <input type="button" class="neon-btn" id="verifyOtpBtn" value="تایید کد">
+    <button type="button" id="resendOtpBtn" class="resend-btn">ارسال مجدد کد</button>
+    <p id="resendMsg" class="success-msg"></p>
+</div>
+<a href="../html/login.html" class="email-login-link">ورود با ایمیل</a>
+</form>
+
+
+
+<script>
+const phoneSection = document.getElementById('phoneSection');
+const otpSection = document.getElementById('otpSection');
+
+const sendPhoneBtn = document.getElementById('sendPhoneBtn');
+const phoneInput = document.getElementById('phone');
+const phoneError = document.getElementById('phoneError');
+
+const verifyOtpBtn = document.getElementById('verifyOtpBtn');
+const otpInput = document.getElementById('otp');
+const otpMsg = document.getElementById('otpMsg');
+
+const resendOtpBtn = document.getElementById('resendOtpBtn');
+const resendMsg = document.getElementById('resendMsg');
+
+// ارسال شماره موبایل
+sendPhoneBtn.addEventListener('click', () => {
+  const phone = phoneInput.value.trim();
+  const phoneRegex = /^09\d{9}$/;
+  if (phone && !phoneRegex.test(phone)) {
+    phoneError.style.display = "block";
+  } else if (phoneRegex.test(phone)) {
+    phoneError.style.display = "none";
+    // جایگزین شماره موبایل با OTP
+    phoneSection.style.display = "none";
+    otpSection.style.display = "block";
+  }
+});
+
+// تایید OTP
+verifyOtpBtn.addEventListener('click', () => {
+  const otp = otpInput.value.trim();
+  if (otp && !/^\d{4}$/.test(otp)) {
+    otpMsg.style.display = "block";
+  } else {
+    otpMsg.style.display = "none";
+    if (otp) alert("ورود موفق! می‌توانید کد را به سرور PHP ارسال کنید.");
+  }
+});
+
+// ارسال مجدد کد
+resendOtpBtn.addEventListener('click', () => {
+  resendMsg.textContent = "کد ارسال شد!";
+  resendMsg.style.display = "block";
+  // مخفی شدن پیام بعد از 3 ثانیه
+  setTimeout(() => { resendMsg.style.display = "none"; }, 3000);
+});
+
+</script>
+</body>
+</html>

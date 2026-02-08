@@ -1,0 +1,1543 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تحلیل و آمار - داشبورد گلخانه هوشمند</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #0a0e1a 0%, #1a1f35 100%);
+            color: #e1e8f0;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* Animated Background */
+        .bg-gradient {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            opacity: 0.3;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(59, 130, 246, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(139, 92, 246, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 40% 20%, rgba(16, 185, 129, 0.1) 0%, transparent 50%);
+            animation: bgMove 20s ease infinite;
+        }
+
+        @keyframes bgMove {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(30px, -30px); }
+        }
+
+        /* Layout */
+        .container {
+            display: flex;
+            min-height: 100vh;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 260px;
+            background: rgba(15, 20, 35, 0.8);
+            backdrop-filter: blur(20px);
+            border-left: 1px solid rgba(59, 130, 246, 0.1);
+            padding: 1.5rem 0;
+            position: fixed;
+            right: 0;
+            top: 0;
+            height: 100vh;
+            z-index: 100;
+            transition: transform 0.3s;
+            overflow-y: auto;
+        }
+
+        .sidebar-header {
+            padding: 0 1.5rem 2rem;
+            border-bottom: 1px solid rgba(59, 130, 246, 0.1);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #60a5fa;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .sidebar-nav {
+            padding: 2rem 0;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.875rem 1.5rem;
+            color: #94a3b8;
+            text-decoration: none;
+            transition: all 0.3s;
+            cursor: pointer;
+            border-right: 3px solid transparent;
+            position: relative;
+        }
+
+        .nav-item:hover {
+            background: rgba(59, 130, 246, 0.05);
+            color: #e1e8f0;
+        }
+
+        .nav-item.active {
+            background: rgba(59, 130, 246, 0.1);
+            color: #60a5fa;
+            border-right-color: #3b82f6;
+            box-shadow: inset 0 0 20px rgba(59, 130, 246, 0.1);
+        }
+
+        .nav-item.active::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: linear-gradient(180deg, transparent, #3b82f6, transparent);
+        }
+
+        .nav-item svg {
+            width: 20px;
+            height: 20px;
+            stroke: currentColor;
+        }
+
+        /* Hamburger Menu */
+        .hamburger {
+            display: none;
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            z-index: 1000;
+            width: 46px;
+            height: 46px;
+            background: rgba(15, 20, 35, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .hamburger:hover {
+            background: rgba(59, 130, 246, 0.1);
+            box-shadow: 0 4px 20px rgba(59, 130, 246, 0.3);
+        }
+
+        .hamburger svg {
+            width: 24px;
+            height: 24px;
+            stroke: #60a5fa;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            padding: 2rem;
+            margin-right: 260px;
+            transition: margin-right 0.3s;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid rgba(59, 130, 246, 0.1);
+        }
+
+        .header-left h1 {
+            font-size: 1.875rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, #60a5fa, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header-subtitle {
+            color: #94a3b8;
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            border-radius: 8px;
+            font-size: 0.875rem;
+            color: #10b981;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: #10b981;
+            border-radius: 50%;
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .notification-btn {
+            position: relative;
+            width: 42px;
+            height: 42px;
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .notification-btn:hover {
+            background: rgba(59, 130, 246, 0.2);
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.3);
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -4px;
+            left: -4px;
+            background: linear-gradient(135deg, #ef4444, #f97316);
+            color: white;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            border: 2px solid #0a0e1a;
+        }
+
+        .user-avatar {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            border: 2px solid rgba(59, 130, 246, 0.3);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .user-avatar:hover {
+            border-color: #3b82f6;
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.4);
+        }
+
+        /* Time Filter */
+        .time-filter {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 2rem;
+        }
+
+        .time-tabs {
+            display: flex;
+            gap: 0.5rem;
+            background: rgba(59, 130, 246, 0.05);
+            padding: 0.25rem;
+            border-radius: 10px;
+        }
+
+        .time-tab {
+            padding: 0.5rem 1rem;
+            background: transparent;
+            border: none;
+            color: #94a3b8;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s;
+            font-size: 0.875rem;
+        }
+
+        .time-tab:hover {
+            color: #e1e8f0;
+        }
+
+        .time-tab.active {
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            color: white;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+
+        /* KPI Grid */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.25rem;
+            margin-bottom: 2rem;
+        }
+
+        .kpi-card {
+            background: rgba(15, 20, 35, 0.6);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(59, 130, 246, 0.15);
+            border-radius: 16px;
+            padding: 1.25rem;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+
+        .kpi-card::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            left: 0;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(--kpi-color));
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(59, 130, 246, 0.3);
+            box-shadow: 0 10px 40px rgba(59, 130, 246, 0.2);
+        }
+
+        .kpi-card.temp-in { --kpi-color: #ef4444; }
+        .kpi-card.humidity-in { --kpi-color: #3b82f6; }
+        .kpi-card.temp-out { --kpi-color: #f97316; }
+        .kpi-card.humidity-out { --kpi-color: #0ea5e9; }
+        .kpi-card.vent { --kpi-color: #8b5cf6; }
+        .kpi-card.fertilizer { --kpi-color: #84cc16; }
+        .kpi-card.alerts { --kpi-color: #ef4444; }
+
+        .kpi-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.75rem;
+        }
+
+        .kpi-label {
+            color: #94a3b8;
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .kpi-icon {
+            width: 16px;
+            height: 16px;
+        }
+
+        .kpi-sparkline {
+            width: 60px;
+            height: 24px;
+        }
+
+        .kpi-value {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #60a5fa, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.25rem;
+        }
+
+        .kpi-trend {
+            display: flex;
+            align-items: center;
+            gap: 0.375rem;
+            font-size: 0.75rem;
+        }
+
+        .kpi-trend.up {
+            color: #10b981;
+        }
+
+        .kpi-trend.down {
+            color: #ef4444;
+        }
+
+        /* Charts Grid */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .chart-card {
+            background: rgba(15, 20, 35, 0.6);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(59, 130, 246, 0.15);
+            border-radius: 16px;
+            padding: 1.5rem;
+        }
+
+        .chart-card.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .chart-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: #e1e8f0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .chart-title svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .chart-legend {
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.8rem;
+            color: #94a3b8;
+        }
+
+        .legend-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .chart-container {
+            height: 280px;
+            position: relative;
+        }
+
+        .chart-container.small {
+            height: 220px;
+        }
+
+        /* Sensors Table */
+        .sensors-analysis {
+            background: rgba(15, 20, 35, 0.6);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(59, 130, 246, 0.15);
+            border-radius: 16px;
+            padding: 1.5rem;
+        }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .table-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: #e1e8f0;
+        }
+
+        .analysis-table {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .table-header-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr 1fr 1fr 1.5fr;
+            gap: 1rem;
+            padding: 0.75rem 1rem;
+            color: #94a3b8;
+            font-size: 0.8rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.75rem;
+        }
+
+        .table-body {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .table-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr 1fr 1fr 1.5fr;
+            gap: 1rem;
+            align-items: center;
+            padding: 1rem;
+            background: rgba(59, 130, 246, 0.03);
+            border: 1px solid rgba(59, 130, 246, 0.1);
+            border-radius: 12px;
+            transition: all 0.3s;
+        }
+
+        .table-row:hover {
+            background: rgba(59, 130, 246, 0.08);
+            border-color: rgba(59, 130, 246, 0.3);
+            transform: translateX(-2px);
+        }
+
+        .sensor-name {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .sensor-icon-small {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .sensor-icon-small.temp {
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+        }
+
+        .sensor-icon-small.humidity {
+            background: rgba(59, 130, 246, 0.1);
+            color: #3b82f6;
+        }
+
+        .sensor-icon-small.soil {
+            background: rgba(139, 92, 246, 0.1);
+            color: #8b5cf6;
+        }
+
+        .sensor-text h4 {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #e1e8f0;
+        }
+
+        .sensor-text span {
+            font-size: 0.75rem;
+            color: #94a3b8;
+        }
+
+        .table-value {
+            font-weight: 600;
+            color: #e1e8f0;
+        }
+
+        .table-sparkline {
+            width: 100px;
+            height: 30px;
+        }
+
+        .status-indicator-small {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-left: 0.5rem;
+        }
+
+        .status-indicator-small.good {
+            background: #10b981;
+            box-shadow: 0 0 8px rgba(16, 185, 129, 0.5);
+        }
+
+        .status-indicator-small.warning {
+            background: #f59e0b;
+            box-shadow: 0 0 8px rgba(245, 158, 11, 0.5);
+        }
+
+        /* Canvas */
+        canvas {
+            width: 100% !important;
+            height: 100% !important;
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .table-header-row,
+            .table-row {
+                grid-template-columns: 2fr 1fr 1fr 1fr 1fr 1fr 1.5fr;
+                font-size: 0.75rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .hamburger {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .sidebar {
+                transform: translateX(100%);
+            }
+
+            .sidebar.active {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-right: 0;
+                padding: 1rem;
+                padding-top: 5rem;
+            }
+
+            .kpi-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .table-header-row {
+                display: none;
+            }
+
+            .table-row {
+                grid-template-columns: 1fr;
+                gap: 0.5rem;
+            }
+
+            .table-row > div {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+            }
+
+            .table-row > div::before {
+                content: attr(data-label);
+                font-weight: 500;
+                color: #94a3b8;
+                font-size: 0.75rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Background Gradient -->
+    <div class="bg-gradient"></div>
+
+    <!-- Hamburger Menu -->
+    <div class="hamburger" id="hamburger">
+        <svg id="menuIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="3" y1="12" x2="21" y2="12"/>
+            <line x1="3" y1="6" x2="21" y2="6"/>
+            <line x1="3" y1="18" x2="21" y2="18"/>
+        </svg>
+        <svg id="closeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="display: none;">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+    </div>
+
+    <div class="container">
+        <!-- Sidebar -->
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <div class="logo-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+                            <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                            <path d="M2 17l10 5 10-5"/>
+                            <path d="M2 12l10 5 10-5"/>
+                        </svg>
+                    </div>
+                    <span>گلخانه هوشمند</span>
+                </div>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="dashbord.html" class="nav-item">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="7" height="7"/>
+                        <rect x="14" y="3" width="7" height="7"/>
+                        <rect x="14" y="14" width="7" height="7"/>
+                        <rect x="3" y="14" width="7" height="7"/>
+                    </svg>
+                    <span>داشبورد</span>
+                </a>
+                <a href="Sensors.html" class="nav-item">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M12 1v6m0 6v6m9.66-7H15m-6 0H1m14.66 3.66l-4.24-4.24m-2.83 0L3.34 16.66M20.66 7.34l-4.24 4.24m-2.83 0L9.34 7.34"/>
+                    </svg>
+                    <span>سنسورها</span>
+                </a>
+                <a href="alerts.html" class="nav-item">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                        <line x1="12" y1="9" x2="12" y2="13"/>
+                        <line x1="12" y1="17" x2="12.01" y2="17"/>
+                    </svg>
+                    <span>هشدارها</span>
+                </a>
+                <a href="analytics.html" class="nav-item active">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                        <polyline points="7 10 12 15 17 10"/>
+                        <line x1="12" y1="15" x2="12" y2="3"/>
+                    </svg>
+                    <span>تحلیل و آمار</span>
+                </a>
+                <a href="#" class="nav-item">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                        <polyline points="14 2 14 8 20 8"/>
+                    </svg>
+                    <span>گزارشات</span>
+                </a>
+                <a href="#" class="nav-item">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                    </svg>
+                    <span>تنظیمات</span>
+                </a>
+            </nav>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-left">
+                    <h1>تحلیل و آمار</h1>
+                    <p class="header-subtitle">تحلیل عملکرد و آمار سیستم گلخانه</p>
+                </div>
+                <div class="header-right">
+                    <div class="status-badge">
+                        <span class="status-dot"></span>
+                        <span>سیستم آنلاین</span>
+                    </div>
+                    <div class="notification-btn">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2">
+                            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                            <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                        </svg>
+                        <span class="notification-badge">3</span>
+                    </div>
+                    <img src="https://i.pravatar.cc/80?img=33" alt="User" class="user-avatar">
+                </div>
+            </header>
+
+            <!-- Time Filter -->
+            <div class="time-filter">
+                <div class="time-tabs">
+                    <button class="time-tab" data-range="1h">1 ساعت</button>
+                    <button class="time-tab active" data-range="24h">24 ساعت</button>
+                    <button class="time-tab" data-range="7d">7 روز</button>
+                    <button class="time-tab" data-range="30d">30 روز</button>
+                </div>
+            </div>
+
+            <!-- KPI Cards -->
+            <div class="kpi-grid">
+                <div class="kpi-card temp-in">
+                    <div class="kpi-header">
+                        <div class="kpi-label">
+                            <svg class="kpi-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/>
+                            </svg>
+                            میانگین دما داخل
+                        </div>
+                        <canvas class="kpi-sparkline" id="sparkTemp"></canvas>
+                    </div>
+                    <div class="kpi-value">24.5°C</div>
+                    <div class="kpi-trend up">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="18 15 12 9 6 15"/>
+                        </svg>
+                        <span>+0.8° از دیروز</span>
+                    </div>
+                </div>
+
+                <div class="kpi-card humidity-in">
+                    <div class="kpi-header">
+                        <div class="kpi-label">
+                            <svg class="kpi-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+                            </svg>
+                            میانگین رطوبت داخل
+                        </div>
+                        <canvas class="kpi-sparkline" id="sparkHumidity"></canvas>
+                    </div>
+                    <div class="kpi-value">68%</div>
+                    <div class="kpi-trend down">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="6 9 12 15 18 9"/>
+                        </svg>
+                        <span>-2% از دیروز</span>
+                    </div>
+                </div>
+
+                <div class="kpi-card temp-out">
+                    <div class="kpi-header">
+                        <div class="kpi-label">
+                            <svg class="kpi-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="5"/>
+                                <line x1="12" y1="1" x2="12" y2="3"/>
+                                <line x1="12" y1="21" x2="12" y2="23"/>
+                            </svg>
+                            میانگین دما خارج
+                        </div>
+                        <canvas class="kpi-sparkline" id="sparkTempOut"></canvas>
+                    </div>
+                    <div class="kpi-value">18.2°C</div>
+                    <div class="kpi-trend up">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="18 15 12 9 6 15"/>
+                        </svg>
+                        <span>+1.2° از دیروز</span>
+                    </div>
+                </div>
+
+                <div class="kpi-card humidity-out">
+                    <div class="kpi-header">
+                        <div class="kpi-label">
+                            <svg class="kpi-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/>
+                                <circle cx="12" cy="12" r="3"/>
+                            </svg>
+                            میانگین رطوبت خارج
+                        </div>
+                        <canvas class="kpi-sparkline" id="sparkHumidityOut"></canvas>
+                    </div>
+                    <div class="kpi-value">52%</div>
+                    <div class="kpi-trend down">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="6 9 12 15 18 9"/>
+                        </svg>
+                        <span>-3% از دیروز</span>
+                    </div>
+                </div>
+
+                <div class="kpi-card vent">
+                    <div class="kpi-header">
+                        <div class="kpi-label">
+                            <svg class="kpi-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/>
+                            </svg>
+                            باز بودن دریچه
+                        </div>
+                        <canvas class="kpi-sparkline" id="sparkVent"></canvas>
+                    </div>
+                    <div class="kpi-value">65%</div>
+                    <div class="kpi-trend up">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="18 15 12 9 6 15"/>
+                        </svg>
+                        <span>+5% از دیروز</span>
+                    </div>
+                </div>
+
+                <div class="kpi-card fertilizer">
+                    <div class="kpi-header">
+                        <div class="kpi-label">
+                            <svg class="kpi-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                            </svg>
+                            میزان کوددهی
+                        </div>
+                        <canvas class="kpi-sparkline" id="sparkFertilizer"></canvas>
+                    </div>
+                    <div class="kpi-value">78%</div>
+                    <div class="kpi-trend down">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="6 9 12 15 18 9"/>
+                        </svg>
+                        <span>بدون تغییر</span>
+                    </div>
+                </div>
+
+                <div class="kpi-card alerts">
+                    <div class="kpi-header">
+                        <div class="kpi-label">
+                            <svg class="kpi-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                            </svg>
+                            هشدارهای فعال
+                        </div>
+                        <canvas class="kpi-sparkline" id="sparkAlerts"></canvas>
+                    </div>
+                    <div class="kpi-value">7</div>
+                    <div class="kpi-trend up">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="18 15 12 9 6 15"/>
+                        </svg>
+                        <span>+2 از دیروز</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Grid -->
+            <div class="charts-grid">
+                <!-- Main Temperature & Humidity Chart -->
+                <div class="chart-card full-width">
+                    <div class="chart-header">
+                        <h3 class="chart-title">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/>
+                                <polyline points="17 6 23 6 23 12"/>
+                            </svg>
+                            نمودار دما و رطوبت داخل طی زمان
+                        </h3>
+                        <div class="chart-legend">
+                            <div class="legend-item">
+                                <span class="legend-dot" style="background: #ef4444;"></span>
+                                <span>دمای داخل</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-dot" style="background: #3b82f6;"></span>
+                                <span>رطوبت داخل</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="chartMainTrend"></canvas>
+                    </div>
+                </div>
+
+                <!-- Indoor vs Outdoor Comparison -->
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3 class="chart-title">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/>
+                            </svg>
+                            مقایسه دمای داخل و خارج
+                        </h3>
+                        <div class="chart-legend">
+                            <div class="legend-item">
+                                <span class="legend-dot" style="background: #ef4444;"></span>
+                                <span>داخل</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-dot" style="background: #f97316;"></span>
+                                <span>خارج</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="chart-container small">
+                        <canvas id="chartTempComparison"></canvas>
+                    </div>
+                </div>
+
+                <!-- Humidity Comparison -->
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3 class="chart-title">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+                            </svg>
+                            مقایسه رطوبت داخل و خارج
+                        </h3>
+                        <div class="chart-legend">
+                            <div class="legend-item">
+                                <span class="legend-dot" style="background: #3b82f6;"></span>
+                                <span>داخل</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-dot" style="background: #0ea5e9;"></span>
+                                <span>خارج</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="chart-container small">
+                        <canvas id="chartHumidityComparison"></canvas>
+                    </div>
+                </div>
+
+                <!-- Vent & Fertilizer Bar Chart -->
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3 class="chart-title">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="12" y1="20" x2="12" y2="10"/>
+                                <line x1="18" y1="20" x2="18" y2="4"/>
+                                <line x1="6" y1="20" x2="6" y2="16"/>
+                            </svg>
+                            استفاده از دریچه و کود
+                        </h3>
+                        <div class="chart-legend">
+                            <div class="legend-item">
+                                <span class="legend-dot" style="background: #8b5cf6;"></span>
+                                <span>دریچه</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-dot" style="background: #84cc16;"></span>
+                                <span>کود</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="chart-container small">
+                        <canvas id="chartBarUsage"></canvas>
+                    </div>
+                </div>
+
+                <!-- Alerts Pie Chart -->
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3 class="chart-title">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"/>
+                                <line x1="12" y1="12" x2="12" y2="2"/>
+                                <line x1="12" y1="12" x2="20" y2="16"/>
+                            </svg>
+                            توزیع هشدارها
+                        </h3>
+                        <div class="chart-legend">
+                            <div class="legend-item">
+                                <span class="legend-dot" style="background: #ef4444;"></span>
+                                <span>بحرانی (28%)</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-dot" style="background: #f59e0b;"></span>
+                                <span>هشدار (43%)</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-dot" style="background: #3b82f6;"></span>
+                                <span>اطلاعات (29%)</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="chart-container small">
+                        <canvas id="chartAlertsPie"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sensors Analysis Table -->
+            <div class="sensors-analysis">
+                <div class="table-header">
+                    <h3 class="table-title">تحلیل عملکرد سنسورها</h3>
+                </div>
+                
+                <div class="analysis-table">
+                    <div class="table-header-row">
+                        <div>سنسور</div>
+                        <div>میانگین</div>
+                        <div>بیشینه</div>
+                        <div>کمینه</div>
+                        <div>آخرین</div>
+                        <div>وضعیت</div>
+                        <div>روند</div>
+                    </div>
+                    
+                    <div class="table-body" id="sensorsTableBody">
+                        <!-- Will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample sensor analysis data
+        const sensorsAnalysis = [
+            { name: 'سنسور دما #1', type: 'temp', location: 'بخش A', avg: '24.5°C', max: '32.1°C', min: '18.2°C', current: '24.8°C', status: 'good' },
+            { name: 'سنسور رطوبت #1', type: 'humidity', location: 'بخش A', avg: '68%', max: '85%', min: '52%', current: '67%', status: 'good' },
+            { name: 'سنسور خاک #1', type: 'soil', location: 'بخش B', avg: '45%', max: '62%', min: '38%', current: '44%', status: 'warning' },
+            { name: 'سنسور دما #2', type: 'temp', location: 'بخش B', avg: '25.1°C', max: '31.5°C', min: '19.0°C', current: '25.3°C', status: 'good' },
+            { name: 'سنسور رطوبت #2', type: 'humidity', location: 'بخش B', avg: '65%', max: '82%', min: '48%', current: '66%', status: 'good' },
+            { name: 'سنسور خاک #2', type: 'soil', location: 'بخش C', avg: '48%', max: '65%', min: '40%', current: '47%', status: 'good' },
+        ];
+
+        // Render sensors table
+        function renderSensorsTable() {
+            const tbody = document.getElementById('sensorsTableBody');
+            tbody.innerHTML = '';
+
+            sensorsAnalysis.forEach((sensor, index) => {
+                const row = document.createElement('div');
+                row.className = 'table-row';
+
+                row.innerHTML = `
+                    <div class="sensor-name" data-label="سنسور">
+                        <div class="sensor-icon-small ${sensor.type}">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                ${sensor.type === 'temp' ? '<path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/>' : 
+                                  sensor.type === 'humidity' ? '<path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>' : 
+                                  '<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>'}
+                            </svg>
+                        </div>
+                        <div class="sensor-text">
+                            <h4>${sensor.name}</h4>
+                            <span>${sensor.location}</span>
+                        </div>
+                    </div>
+                    <div class="table-value" data-label="میانگین">${sensor.avg}</div>
+                    <div class="table-value" data-label="بیشینه">${sensor.max}</div>
+                    <div class="table-value" data-label="کمینه">${sensor.min}</div>
+                    <div class="table-value" data-label="آخرین">${sensor.current}</div>
+                    <div data-label="وضعیت">
+                        <span class="status-indicator-small ${sensor.status}"></span>
+                        ${sensor.status === 'good' ? 'نرمال' : 'هشدار'}
+                    </div>
+                    <div data-label="روند">
+                        <canvas class="table-sparkline" id="tableSpark${index}"></canvas>
+                    </div>
+                `;
+
+                tbody.appendChild(row);
+            });
+
+            // Draw sparklines after DOM update
+            setTimeout(() => {
+                sensorsAnalysis.forEach((sensor, index) => {
+                    drawTableSparkline(index);
+                });
+            }, 100);
+        }
+
+        // Draw table sparkline
+        function drawTableSparkline(index) {
+            const canvas = document.getElementById(`tableSpark${index}`);
+            if (!canvas) return;
+
+            const ctx = canvas.getContext('2d');
+            const width = canvas.offsetWidth;
+            const height = canvas.offsetHeight;
+            
+            canvas.width = width;
+            canvas.height = height;
+
+            const data = [];
+            for (let i = 0; i < 15; i++) {
+                data.push(50 + Math.sin(i * 0.5) * 20 + (Math.random() - 0.5) * 10);
+            }
+
+            ctx.clearRect(0, 0, width, height);
+
+            // Draw line
+            ctx.beginPath();
+            ctx.strokeStyle = '#3b82f6';
+            ctx.lineWidth = 2;
+            ctx.lineJoin = 'round';
+
+            for (let i = 0; i < data.length; i++) {
+                const x = (width / (data.length - 1)) * i;
+                const y = height - (data[i] / 100) * height;
+                
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+
+            // Draw area
+            const gradient = ctx.createLinearGradient(0, 0, 0, height);
+            gradient.addColorStop(0, 'rgba(59, 130, 246, 0.2)');
+            gradient.addColorStop(1, 'rgba(59, 130, 246, 0)');
+
+            ctx.beginPath();
+            ctx.moveTo(0, height);
+            for (let i = 0; i < data.length; i++) {
+                const x = (width / (data.length - 1)) * i;
+                const y = height - (data[i] / 100) * height;
+                ctx.lineTo(x, y);
+            }
+            ctx.lineTo(width, height);
+            ctx.closePath();
+            ctx.fillStyle = gradient;
+            ctx.fill();
+        }
+
+        // Draw KPI Sparklines
+        function drawKPISparkline(id, color) {
+            const canvas = document.getElementById(id);
+            if (!canvas) return;
+
+            const ctx = canvas.getContext('2d');
+            const width = canvas.offsetWidth;
+            const height = canvas.offsetHeight;
+            
+            canvas.width = width;
+            canvas.height = height;
+
+            const data = [];
+            for (let i = 0; i < 10; i++) {
+                data.push(50 + Math.sin(i * 0.6) * 15 + (Math.random() - 0.5) * 8);
+            }
+
+            ctx.clearRect(0, 0, width, height);
+            ctx.beginPath();
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 2;
+            ctx.lineJoin = 'round';
+
+            for (let i = 0; i < data.length; i++) {
+                const x = (width / (data.length - 1)) * i;
+                const y = height - (data[i] / 100) * height;
+                
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+        }
+
+        // Draw Main Trend Chart
+        function drawMainTrendChart() {
+            const canvas = document.getElementById('chartMainTrend');
+            const ctx = canvas.getContext('2d');
+            
+            canvas.width = canvas.parentElement.offsetWidth;
+            canvas.height = canvas.parentElement.offsetHeight;
+
+            const width = canvas.width;
+            const height = canvas.height;
+            const padding = 50;
+
+            ctx.clearRect(0, 0, width, height);
+
+            // Grid
+            ctx.strokeStyle = 'rgba(59, 130, 246, 0.1)';
+            ctx.lineWidth = 1;
+            for (let i = 0; i <= 4; i++) {
+                const y = padding + (height - padding * 2) * (i / 4);
+                ctx.beginPath();
+                ctx.moveTo(padding, y);
+                ctx.lineTo(width - padding, y);
+                ctx.stroke();
+            }
+
+            const numPoints = 50;
+            const tempData = [];
+            const humidityData = [];
+
+            for (let i = 0; i < numPoints; i++) {
+                const x = i / (numPoints - 1);
+                tempData.push(60 + Math.sin(x * Math.PI * 2) * 10 + (Math.random() - 0.5) * 3);
+                humidityData.push(65 + Math.cos(x * Math.PI * 2.5) * 8 + (Math.random() - 0.5) * 2);
+            }
+
+            // Draw Temperature
+            drawDataset(ctx, tempData, '#ef4444', width, height, padding, true);
+            
+            // Draw Humidity
+            drawDataset(ctx, humidityData, '#3b82f6', width, height, padding, true);
+        }
+
+        // Draw Temperature Comparison
+        function drawTempComparison() {
+            const canvas = document.getElementById('chartTempComparison');
+            const ctx = canvas.getContext('2d');
+            
+            canvas.width = canvas.parentElement.offsetWidth;
+            canvas.height = canvas.parentElement.offsetHeight;
+
+            const width = canvas.width;
+            const height = canvas.height;
+            const padding = 40;
+
+            ctx.clearRect(0, 0, width, height);
+
+            const numPoints = 30;
+            const tempIn = [];
+            const tempOut = [];
+
+            for (let i = 0; i < numPoints; i++) {
+                const x = i / (numPoints - 1);
+                tempIn.push(60 + Math.sin(x * Math.PI * 2) * 10 + (Math.random() - 0.5) * 3);
+                tempOut.push(45 + Math.sin(x * Math.PI * 2.2) * 8 + (Math.random() - 0.5) * 3);
+            }
+
+            drawDataset(ctx, tempIn, '#ef4444', width, height, padding, false);
+            drawDataset(ctx, tempOut, '#f97316', width, height, padding, false);
+        }
+
+        // Draw Humidity Comparison
+        function drawHumidityComparison() {
+            const canvas = document.getElementById('chartHumidityComparison');
+            const ctx = canvas.getContext('2d');
+            
+            canvas.width = canvas.parentElement.offsetWidth;
+            canvas.height = canvas.parentElement.offsetHeight;
+
+            const width = canvas.width;
+            const height = canvas.height;
+            const padding = 40;
+
+            ctx.clearRect(0, 0, width, height);
+
+            const numPoints = 30;
+            const humIn = [];
+            const humOut = [];
+
+            for (let i = 0; i < numPoints; i++) {
+                const x = i / (numPoints - 1);
+                humIn.push(65 + Math.cos(x * Math.PI * 2.5) * 8 + (Math.random() - 0.5) * 2);
+                humOut.push(50 + Math.cos(x * Math.PI * 2.3) * 7 + (Math.random() - 0.5) * 2);
+            }
+
+            drawDataset(ctx, humIn, '#3b82f6', width, height, padding, false);
+            drawDataset(ctx, humOut, '#0ea5e9', width, height, padding, false);
+        }
+
+        // Draw Bar Usage Chart
+        function drawBarUsageChart() {
+            const canvas = document.getElementById('chartBarUsage');
+            const ctx = canvas.getContext('2d');
+            
+            canvas.width = canvas.parentElement.offsetWidth;
+            canvas.height = canvas.parentElement.offsetHeight;
+
+            const width = canvas.width;
+            const height = canvas.height;
+            const padding = 40;
+
+            ctx.clearRect(0, 0, width, height);
+
+            const days = ['شنبه', 'یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنج‌شنبه', 'جمعه'];
+            const ventData = [45, 52, 60, 55, 68, 62, 65];
+            const fertData = [70, 72, 75, 78, 76, 77, 78];
+
+            const barWidth = (width - padding * 2) / (days.length * 2.5);
+            const maxValue = 100;
+
+            days.forEach((day, i) => {
+                const x = padding + (width - padding * 2) / days.length * i + barWidth * 0.5;
+
+                // Vent bar
+                const ventHeight = (ventData[i] / maxValue) * (height - padding * 2);
+                ctx.fillStyle = '#8b5cf6';
+                ctx.fillRect(x, height - padding - ventHeight, barWidth * 0.8, ventHeight);
+
+                // Fert bar
+                const fertHeight = (fertData[i] / maxValue) * (height - padding * 2);
+                ctx.fillStyle = '#84cc16';
+                ctx.fillRect(x + barWidth, height - padding - fertHeight, barWidth * 0.8, fertHeight);
+
+                // Label
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '10px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(day, x + barWidth * 0.9, height - padding + 20);
+            });
+        }
+
+        // Draw Alerts Pie Chart
+        function drawAlertsPieChart() {
+            const canvas = document.getElementById('chartAlertsPie');
+            const ctx = canvas.getContext('2d');
+            
+            canvas.width = canvas.parentElement.offsetWidth;
+            canvas.height = canvas.parentElement.offsetHeight;
+
+            const width = canvas.width;
+            const height = canvas.height;
+
+            ctx.clearRect(0, 0, width, height);
+
+            const centerX = width / 2;
+            const centerY = height / 2;
+            const radius = Math.min(width, height) / 2 - 30;
+
+            const data = [
+                { value: 28, color: '#ef4444', label: 'بحرانی' },
+                { value: 43, color: '#f59e0b', label: 'هشدار' },
+                { value: 29, color: '#3b82f6', label: 'اطلاعات' }
+            ];
+
+            const total = data.reduce((sum, item) => sum + item.value, 0);
+            let currentAngle = -Math.PI / 2;
+
+            data.forEach(item => {
+                const sliceAngle = (item.value / total) * 2 * Math.PI;
+
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, radius, currentAngle, currentAngle + sliceAngle);
+                ctx.lineTo(centerX, centerY);
+                ctx.closePath();
+
+                ctx.fillStyle = item.color;
+                ctx.fill();
+
+                // Glow effect
+                ctx.shadowBlur = 20;
+                ctx.shadowColor = item.color;
+                ctx.fill();
+                ctx.shadowBlur = 0;
+
+                currentAngle += sliceAngle;
+            });
+
+            // Inner circle (donut)
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, radius * 0.6, 0, 2 * Math.PI);
+            ctx.fillStyle = 'rgba(15, 20, 35, 0.9)';
+            ctx.fill();
+        }
+
+        // Helper function to draw dataset
+        function drawDataset(ctx, data, color, width, height, padding, withGlow) {
+            const gradient = ctx.createLinearGradient(0, padding, 0, height - padding);
+            gradient.addColorStop(0, color + '40');
+            gradient.addColorStop(1, color + '00');
+
+            ctx.beginPath();
+            ctx.moveTo(padding, height - padding);
+
+            for (let i = 0; i < data.length; i++) {
+                const x = padding + (width - padding * 2) * (i / (data.length - 1));
+                const y = padding + (height - padding * 2) * (1 - data[i] / 100);
+                ctx.lineTo(x, y);
+            }
+
+            ctx.lineTo(width - padding, height - padding);
+            ctx.closePath();
+            ctx.fillStyle = gradient;
+            ctx.fill();
+
+            // Line with glow
+            ctx.beginPath();
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 2.5;
+            ctx.lineJoin = 'round';
+
+            if (withGlow) {
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = color;
+            }
+
+            for (let i = 0; i < data.length; i++) {
+                const x = padding + (width - padding * 2) * (i / (data.length - 1));
+                const y = padding + (height - padding * 2) * (1 - data[i] / 100);
+                
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+        }
+
+        // Time filter tabs
+        document.querySelectorAll('.time-tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                document.querySelectorAll('.time-tab').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+                // Redraw charts with new data
+                drawAllCharts();
+            });
+        });
+
+        // Hamburger menu
+        const hamburger = document.getElementById('hamburger');
+        const sidebar = document.getElementById('sidebar');
+        const menuIcon = document.getElementById('menuIcon');
+        const closeIcon = document.getElementById('closeIcon');
+
+        hamburger.addEventListener('click', function() {
+            sidebar.classList.toggle('active');
+            if (sidebar.classList.contains('active')) {
+                menuIcon.style.display = 'none';
+                closeIcon.style.display = 'block';
+            } else {
+                menuIcon.style.display = 'block';
+                closeIcon.style.display = 'none';
+            }
+        });
+
+        // Draw all charts
+        function drawAllCharts() {
+            drawMainTrendChart();
+            drawTempComparison();
+            drawHumidityComparison();
+            drawBarUsageChart();
+            drawAlertsPieChart();
+            
+            drawKPISparkline('sparkTemp', '#ef4444');
+            drawKPISparkline('sparkHumidity', '#3b82f6');
+            drawKPISparkline('sparkTempOut', '#f97316');
+            drawKPISparkline('sparkHumidityOut', '#0ea5e9');
+            drawKPISparkline('sparkVent', '#8b5cf6');
+            drawKPISparkline('sparkFertilizer', '#84cc16');
+            drawKPISparkline('sparkAlerts', '#ef4444');
+        }
+
+        // Resize handler
+        window.addEventListener('resize', () => {
+            drawAllCharts();
+        });
+
+        // Initialize
+        renderSensorsTable();
+        setTimeout(() => {
+            drawAllCharts();
+        }, 100);
+
+        console.log('صفحه تحلیل و آمار آماده است ✓');
+    </script>
+</body>
+</html>
